@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: veriflow-pro
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # For persistent SQLite across deploys on paid Render plans, switch plan to 'starter' and uncomment:
+    # disk:
+    #   name: veriflow-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./veriflow.db
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: MAX_CONCURRENT_AUDITS
+        value: "3"
+      - key: AUDIT_RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: DEMO_TARGET_URL
+        fromService:
+          type: web
+          name: veriflow-demo-api
+          property: url
+
+  - type: web
+    name: veriflow-demo-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn target_api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11

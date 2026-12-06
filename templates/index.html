@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriFlow Pro — Autonomous Multi-Agent API QA &amp; Self-Healing Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=6" />
+</head>
+<body class="font-sans antialiased selection:bg-pink-500 selection:text-white">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- 1. Sidebar Navigation & 2. Branding -->
+    <aside class="w-full lg:w-72 shrink-0 bg-white/90 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-purple-200/80 flex flex-col justify-between">
+      <div class="p-5">
+        <div class="flex items-center gap-3 pb-5 border-b border-purple-100">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-md shadow-pink-500/25">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-[#1E1035] tracking-tight text-base">VeriFlow Pro</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200">v{{ app_version }}</span>
+            </div>
+            <p class="text-xs text-[#6B5A8E]">Autonomous API QA Platform</p>
+          </div>
+        </div>
+
+        <nav class="mt-5 space-y-1.5" id="sidebar-nav">
+          <button data-tab="workspace" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition">
+            <span class="nav-dot w-2 h-2 rounded-full"></span>
+            Audit Workspace &amp; Live Run
+          </button>
+          <button data-tab="findings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition">
+            <span class="nav-dot w-2 h-2 rounded-full"></span>
+            Findings &amp; FastAPI Patches
+          </button>
+          <button data-tab="artifacts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition">
+            <span class="nav-dot w-2 h-2 rounded-full"></span>
+            Pytest Suite &amp; Exports
+          </button>
+          <button data-tab="history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition">
+            <span class="nav-dot w-2 h-2 rounded-full"></span>
+            Audit History &amp; Compare
+          </button>
+        </nav>
+
+        <!-- Active Audit Mini Telemetry -->
+        <div class="mt-6 p-3.5 rounded-xl bg-gradient-to-br from-violet-50 to-pink-50 border border-purple-200/80 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#6B5A8E]">Active Audit</span>
+            <span id="sidebar-audit-status" class="font-mono font-semibold text-violet-800">Idle</span>
+          </div>
+          <div class="text-xs font-mono text-[#1E1035] truncate" id="sidebar-audit-id">None selected</div>
+          <div class="flex items-center justify-between text-xs pt-2 border-t border-purple-200/60">
+            <span class="text-[#6B5A8E]">Engine Health</span>
+            <span id="system-health-pill" class="inline-flex items-center gap-1.5 text-violet-700 font-mono">
+              <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span> Checking...
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="text-[#6B5A8E]">AI Mode</span>
+            <span id="sidebar-llm-pill" class="font-mono text-[11px] text-[#6B5A8E]">Checking...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-purple-100 text-[11px] text-[#6B5A8E] space-y-1.5 bg-purple-50/50">
+        <div class="flex items-center justify-between">
+          <span>SSRF &amp; DNS Guard</span>
+          <span class="text-violet-700 font-mono font-semibold">ENFORCED</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Secret Redaction</span>
+          <span class="text-pink-600 font-mono font-semibold">ACTIVE</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Auto-Patching</span>
+          <span class="text-[#6B5A8E] font-mono">ADVISORY ONLY</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-5 lg:p-8 space-y-6 overflow-y-auto">
+      <!-- Top Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border border-purple-200/80 bg-white/85 backdrop-blur-md rounded-xl px-5 py-3.5 shadow-sm">
+        <div>
+          <h1 class="text-xl font-semibold bg-gradient-to-r from-violet-800 via-purple-700 to-pink-600 bg-clip-text text-transparent tracking-tight">
+            Autonomous Multi-Agent API QA &amp; Self-Healing
+          </h1>
+          <p class="text-xs font-mono text-[#6B5A8E] mt-0.5">DISCOVER → PLAN → EXECUTE → DIAGNOSE → RECOMMEND → VERIFY</p>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="btn-load-demo" type="button" class="hidden px-3.5 py-2 rounded-lg text-xs font-medium bg-pink-50 text-pink-700 border border-pink-300 hover:bg-pink-100 transition">
+            Load Demo Vulnerable API
+          </button>
+          <button id="btn-load-patched-demo" type="button" class="hidden px-3.5 py-2 rounded-lg text-xs font-medium bg-violet-50 text-violet-700 border border-violet-300 hover:bg-violet-100 transition">
+            Load Patched Demo API
+          </button>
+          <button id="btn-cancel-audit" type="button" class="hidden px-3.5 py-2 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 transition">
+            Cancel Running Audit
+          </button>
+          <button id="btn-quick-export" type="button" disabled class="px-3.5 py-2 rounded-lg text-xs font-medium bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100 disabled:opacity-40 transition">
+            Export Report (.md)
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: WORKSPACE & LIVE PIPELINE -->
+      <section id="tab-workspace" class="tab-panel space-y-6">
+        <!-- 3-7: New Audit Interface -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <form id="new-audit-form" class="xl:col-span-5 vp-card p-5 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-purple-100">
+              <h2 class="text-sm font-semibold text-[#1E1035]">Launch New Autonomous Audit</h2>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">6-Scenario Probe</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#4C3970] mb-1">Target Service Name</label>
+              <input id="input-target-name" type="text" placeholder="e.g., Payments Service Staging"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm text-[#1E1035] placeholder:text-purple-300 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-pink-200" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#4C3970] mb-1">API Base URL <span class="text-pink-600 font-bold">*</span></label>
+              <input id="input-base-url" type="text" required placeholder="https://api.example.com (or api.example.com)"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm font-mono text-violet-900 placeholder:text-purple-300 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-pink-200" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#4C3970] mb-1">OpenAPI / Swagger / Discovery URL <span class="text-[#8B7AA8] font-normal">(optional — auto-discovers if blank)</span></label>
+              <input id="input-openapi-url" type="text" placeholder="https://api.example.com/openapi.json, /swagger.json, or /docs"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm font-mono text-violet-900 placeholder:text-purple-300 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-pink-200" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[#4C3970] mb-1">Auth Type (Optional)</label>
+                <select id="input-auth-type" class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm text-[#1E1035] focus:outline-none focus:border-violet-600">
+                  <option value="none">None</option>
+                  <option value="bearer">Bearer Token</option>
+                  <option value="api_key">API Key Header</option>
+                  <option value="basic">Basic Auth</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#4C3970] mb-1">Header Name</label>
+                <input id="input-auth-header" type="text" value="Authorization"
+                  class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm font-mono text-[#1E1035] focus:outline-none focus:border-violet-600" />
+              </div>
+            </div>
+
+            <div id="auth-token-wrap" class="hidden">
+              <label class="block text-xs font-medium text-[#4C3970] mb-1">Auth Secret / Token (Never persisted unredacted)</label>
+              <input id="input-auth-token" type="password" autocomplete="off" placeholder="Paste test credential..."
+                class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-sm font-mono text-[#1E1035] focus:outline-none focus:border-violet-600" />
+            </div>
+
+            <input id="input-use-demo" type="hidden" value="false" />
+            <div id="demo-banner" class="hidden p-3 rounded-lg bg-gradient-to-r from-violet-50 to-pink-50 border border-pink-200 text-xs text-violet-900 leading-relaxed">
+              Demo preset active: isolated vulnerable target API selected.
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-lg bg-purple-50/60 border border-purple-200/80 cursor-pointer hover:border-pink-300 transition">
+              <input id="input-auth-confirm" type="checkbox" required class="mt-0.5 rounded border-purple-300 accent-pink-600 focus:ring-pink-500" />
+              <span class="text-xs text-[#4C3970] leading-relaxed">
+                I confirm I am explicitly authorized to run non-destructive automated QA &amp; security probes against this target API.
+              </span>
+            </label>
+
+            <div id="form-error" class="hidden p-3 rounded-lg bg-pink-50 text-pink-800 border border-pink-300 text-xs font-mono"></div>
+
+            <button id="btn-start-audit" type="submit"
+              class="w-full py-2.5 px-4 rounded-lg vp-gradient-btn font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+              <span>Start Autonomous Audit</span>
+            </button>
+          </form>
+
+          <!-- 8 & 9: Live Agent Pipeline + Agent Status Cards -->
+          <div class="xl:col-span-7 space-y-5">
+            <div class="vp-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-[#1E1035]">Live Multi-Agent Pipeline</h2>
+                <span id="sse-connection-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-purple-50 text-violet-700 border border-purple-200">SSE Standby</span>
+              </div>
+
+              <!-- 6-Stage Stepper -->
+              <div id="pipeline-stepper" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div class="stage-pill" data-stage="DISCOVER">1. DISCOVER</div>
+                <div class="stage-pill" data-stage="PLAN">2. PLAN</div>
+                <div class="stage-pill" data-stage="EXECUTE">3. EXECUTE</div>
+                <div class="stage-pill" data-stage="DIAGNOSE">4. DIAGNOSE</div>
+                <div class="stage-pill" data-stage="RECOMMEND">5. RECOMMEND</div>
+                <div class="stage-pill" data-stage="VERIFY">6. VERIFY</div>
+              </div>
+
+              <!-- 9. Agent Status Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="agent-card" id="agent-card-architect">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-xs font-semibold text-[#1E1035]">Architect Agent</span>
+                    <span class="agent-badge" id="badge-architect">IDLE</span>
+                  </div>
+                  <p class="text-[11px] text-[#6B5A8E] mt-1.5" id="desc-architect">Plans 6 diverse safe scenarios from OpenAPI spec.</p>
+                </div>
+                <div class="agent-card" id="agent-card-executor">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-xs font-semibold text-[#1E1035]">Executor Agent</span>
+                    <span class="agent-badge" id="badge-executor">IDLE</span>
+                  </div>
+                  <p class="text-[11px] text-[#6B5A8E] mt-1.5" id="desc-executor">Async httpx runner, drift &amp; secret scanner.</p>
+                </div>
+                <div class="agent-card" id="agent-card-diagnostician">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-xs font-semibold text-[#1E1035]">Diagnostician Agent</span>
+                    <span class="agent-badge" id="badge-diagnostician">IDLE</span>
+                  </div>
+                  <p class="text-[11px] text-[#6B5A8E] mt-1.5" id="desc-diagnostician">Evidence-grounded RCA &amp; FastAPI patches.</p>
+                </div>
+              </div>
+
+              <!-- Live SSE Console -->
+              <div>
+                <div class="flex items-center justify-between text-xs text-[#6B5A8E] mb-1.5">
+                  <span class="font-medium text-[#4C3970]">Real-Time Agent Event Stream</span>
+                  <span id="event-counter" class="font-mono text-violet-700">0 events</span>
+                </div>
+                <div id="sse-log" class="terminal-surface h-44 overflow-y-auto rounded-lg p-3 font-mono text-[11px] space-y-1.5">
+                  <div class="text-purple-300/80">Launch an audit or select one from Audit History to stream live execution events...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 11. Test Execution Progress -->
+            <div class="vp-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-[#1E1035]">Test Execution Progress</h3>
+                <span id="exec-progress-label" class="text-xs font-mono text-violet-700">0 / 6 scenarios</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-purple-100 overflow-hidden">
+                <div id="exec-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-pink-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div id="scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                <div class="text-xs text-[#8B7AA8] col-span-full">No scenarios generated yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 & 13: Risk Score Visualization & Severity Distribution Chart + 10. Endpoint Inventory -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 vp-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold text-[#1E1035]">Deterministic Risk Score</h3>
+              <span id="risk-category-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-50 text-violet-700 border border-purple-200">--</span>
+            </div>
+            <div class="relative h-48 flex items-center justify-center">
+              <canvas id="riskGaugeChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pt-4">
+                <span id="risk-score-value" class="text-3xl font-bold font-mono text-[#1E1035]">--</span>
+                <span class="text-[11px] text-[#6B5A8E]">out of 100</span>
+              </div>
+            </div>
+            <p id="risk-explanation" class="text-xs text-[#5B4B7A] mt-2 leading-relaxed">
+              Run an audit to compute an explainable risk score from confirmed evidence.
+            </p>
+          </div>
+
+          <div class="lg:col-span-4 vp-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold text-[#1E1035]">Severity Distribution</h3>
+              <span id="findings-count-pill" class="text-xs font-mono text-pink-700 font-semibold">0 findings</span>
+            </div>
+            <div class="h-52">
+              <canvas id="severityChart"></canvas>
+            </div>
+            <div id="priority-queue" class="text-[11px] text-[#5B4B7A] mt-2 space-y-1"></div>
+          </div>
+
+          <!-- 10. Endpoint Inventory -->
+          <div class="lg:col-span-4 vp-card p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-[#1E1035]">OpenAPI Endpoint Inventory</h3>
+              <span id="inventory-count" class="text-xs font-mono text-violet-700 font-semibold">0 endpoints</span>
+            </div>
+            <div id="inventory-list" class="flex-1 max-h-64 overflow-y-auto space-y-2 pr-1">
+              <div class="text-xs text-[#8B7AA8]">Awaiting OpenAPI discovery...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FINDINGS, ROOT CAUSE & PATCHES -->
+      <section id="tab-findings" class="tab-panel hidden space-y-6">
+        <!-- 14. Findings Table -->
+        <div class="vp-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-[#1E1035]">Confirmed Findings</h2>
+              <p class="text-xs text-[#6B5A8E]">Every finding is directly traceable to executed HTTP evidence.</p>
+            </div>
+            <select id="filter-severity" class="px-3 py-1.5 rounded-lg bg-white border border-purple-200 text-xs text-[#1E1035] focus:outline-none focus:border-violet-600">
+              <option value="all">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-[#6B5A8E] border-b border-purple-100 uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="py-2.5 pr-3">ID</th>
+                  <th class="py-2.5 pr-3">Severity</th>
+                  <th class="py-2.5 pr-3">Risk</th>
+                  <th class="py-2.5 pr-3">Endpoint</th>
+                  <th class="py-2.5 pr-3">Finding</th>
+                  <th class="py-2.5">Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="findings-table-body" class="divide-y divide-purple-100">
+                <tr><td colspan="6" class="py-6 text-center text-[#8B7AA8]">No findings recorded for the active audit.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 15, 16, 17: Root Cause Analysis + Suggested Code Patches + cURL Reproduction -->
+        <div id="finding-detail-panel" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-5 vp-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-[#1E1035]">Root Cause Analysis</h3>
+              <span id="detail-finding-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200">Select a finding</span>
+            </div>
+            <div id="detail-rca-content" class="text-xs text-[#5B4B7A] space-y-3">
+              Select a finding from the table above to inspect confirmed evidence, inferred root cause, and risk breakdown.
+            </div>
+
+            <!-- 17. cURL Reproduction Panel -->
+            <div class="pt-3 border-t border-purple-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#1E1035]">Sanitized cURL Reproduction</span>
+                <button id="btn-copy-curl" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded vp-gradient-btn">Copy cURL</button>
+              </div>
+              <pre id="detail-curl-box" class="terminal-surface p-3 rounded-lg text-[11px] font-mono text-pink-200 overflow-x-auto whitespace-pre-wrap break-all">--</pre>
+            </div>
+          </div>
+
+          <!-- 16. Suggested Code Patches -->
+          <div class="xl:col-span-7 vp-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-[#1E1035]">Advisory FastAPI Remediation Patch</h3>
+                <p class="text-[11px] text-[#6B5A8E]">Advisory only — VeriFlow Pro never automatically alters your target API.</p>
+              </div>
+              <button id="btn-copy-patch" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded vp-gradient-btn">Copy Patch</button>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+              <div>
+                <div class="text-[11px] font-mono font-semibold text-pink-700 mb-1">Vulnerable Code Pattern</div>
+                <pre id="detail-vuln-code" class="p-3 rounded-lg bg-pink-50/70 border border-pink-200 text-[11px] font-mono text-[#4A1230] overflow-x-auto">--</pre>
+              </div>
+              <div>
+                <div class="text-[11px] font-mono font-semibold text-violet-700 mb-1">Corrected FastAPI Code</div>
+                <pre id="detail-patch-code" class="terminal-surface p-3 rounded-lg text-[11px] font-mono text-purple-100 overflow-x-auto">--</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ARTIFACTS, PYTEST SUITE & EXPORT -->
+      <section id="tab-artifacts" class="tab-panel hidden space-y-6">
+        <div class="vp-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-[#1E1035]">Generated Engineering Artifacts</h2>
+              <p class="text-xs text-[#6B5A8E]">Downloadable pytest regression suites, sanitized cURL scripts, patches, and audit reports.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-download-pytest" type="button" disabled class="px-3.5 py-2 rounded-lg text-xs font-medium vp-gradient-btn disabled:opacity-40">
+                Download pytest Suite (.py)
+              </button>
+              <button id="btn-download-report-json" type="button" disabled class="px-3.5 py-2 rounded-lg text-xs font-medium bg-white text-violet-800 border border-violet-300 hover:bg-violet-50 disabled:opacity-40 transition">
+                Export JSON Report
+              </button>
+            </div>
+          </div>
+          <div id="artifacts-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div class="text-xs text-[#8B7AA8]">Complete an audit to generate downloadable artifacts.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUDIT HISTORY & COMPARISON -->
+      <section id="tab-history" class="tab-panel hidden space-y-6">
+        <!-- 19. Audit History -->
+        <div class="vp-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-[#1E1035]">Historical Audits</h2>
+            <button id="btn-refresh-history" type="button" class="text-xs font-mono px-3 py-1.5 rounded vp-gradient-btn">Refresh</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-[#6B5A8E] border-b border-purple-100 uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="py-2 pr-3">Audit ID</th>
+                  <th class="py-2 pr-3">Target</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 pr-3">Risk</th>
+                  <th class="py-2 pr-3">Findings</th>
+                  <th class="py-2 pr-3">Created</th>
+                  <th class="py-2">Action</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-purple-100">
+                <tr><td colspan="7" class="py-6 text-center text-[#8B7AA8]">Loading audit history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 20. Historical Audit Comparison -->
+        <div class="vp-card p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold text-[#1E1035]">Historical Audit Comparison</h2>
+            <p class="text-xs text-[#6B5A8E]">Compare baseline vs follow-up audits to verify resolved bugs and detect regressions.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs text-[#5B4B7A] mb-1">Baseline Audit</label>
+              <select id="compare-base-select" class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-xs text-[#1E1035]"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-[#5B4B7A] mb-1">Target / Follow-up Audit</label>
+              <select id="compare-target-select" class="w-full px-3 py-2 rounded-lg bg-white border border-purple-200 text-xs text-[#1E1035]"></select>
+            </div>
+            <button id="btn-run-compare" type="button" class="px-4 py-2 rounded-lg vp-gradient-btn text-xs font-medium">
+              Compare Audits
+            </button>
+          </div>
+          <div id="compare-result" class="text-xs text-[#6B5A8E]">Select two completed audits to compare risk deltas and finding diffs.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js?v=6"></script>
+</body>
+</html>
